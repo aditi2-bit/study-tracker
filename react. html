@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portfolio — Styling in React</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://unpkg.com/styled-components@5.3.11/dist/styled-components.min.js"></script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;700&display=swap');
+
+  :root{
+    --ink:#161514;
+    --paper:#efece3;
+    --card:#ffffff;
+    --accent:#3d5a40;
+    --accent-soft:#e2ead9;
+    --line:#d8d2c2;
+    --muted:#6c6759;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Space Grotesk', sans-serif;
+  }
+  h1,h2,h3{font-family:'Fraunces', serif; margin:0;}
+
+  /* ---------- Technique 3: plain CSS classes + Flexbox & Grid ---------- */
+  /* Flexbox: nav bar */
+  .navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px 24px;
+    border-bottom:2px solid var(--ink);
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .nav-links{
+    display:flex;
+    gap:18px;
+    list-style:none;
+    margin:0;
+    padding:0;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+
+  /* CSS Grid: skills section */
+  .skills-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:10px;
+    max-width:900px;
+    margin:0 auto;
+    padding:0 24px 50px;
+  }
+  .skill-tile{
+    background:var(--card);
+    border:1px solid var(--line);
+    padding:16px 10px;
+    text-align:center;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  /* Flexbox: project cards row that wraps */
+  .projects-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:16px;
+    max-width:900px;
+    margin:0 auto;
+    padding:0 24px 60px;
+  }
+
+  /* ---------- Technique 4: Media queries for responsiveness ---------- */
+  @media (max-width: 700px){
+    .skills-grid{grid-template-columns:repeat(2, 1fr);}
+    .nav-links{font-size:11px; gap:10px;}
+  }
+  @media (max-width: 460px){
+    .skills-grid{grid-template-columns:1fr;}
+  }
+
+  footer{
+    text-align:center;
+    font-size:11px;
+    color:var(--muted);
+    padding:20px;
+    border-top:1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState } = React;
+const { styled, css } = window;
+
+/* =========================================================
+   TECHNIQUE 1 — Inline styles
+   Used for the Hero name, driven by a JS object so it's
+   clearly computed at runtime, not hardcoded CSS.
+   ========================================================= */
+function Hero() {
+  const heroStyle = {
+    padding: "70px 24px 50px",
+    textAlign: "center",
+    background: "linear-gradient(180deg, #efece3 0%, #e2ead9 100%)",
+  };
+  const nameStyle = {
+    fontSize: "clamp(32px, 6vw, 56px)",
+    fontWeight: 700,
+    letterSpacing: "-0.02em",
+  };
+  const taglineStyle = {
+    marginTop: "10px",
+    color: "#6c6759",
+    fontSize: "14px",
+    textTransform: "uppercase",
+    letterSpacing: "0.12em",
+  };
+
+  return (
+    <section style={heroStyle}>
+      <h1 style={nameStyle}>Aditi Sharma</h1>
+      <p style={taglineStyle}>Frontend Developer · React &amp; Firebase</p>
+    </section>
+  );
+}
+
+/* =========================================================
+   TECHNIQUE 2 — CSS-in-JS with styled-components
+   Actual styled elements, including a prop-driven variant
+   (Card news="featured") to show dynamic CSS-in-JS.
+   ========================================================= */
+const Card = styled.div`
+  background: #ffffff;
+  border: 1px solid #d8d2c2;
+  border-left: 4px solid ${props => (props.featured ? "#3d5a40" : "#d8d2c2")};
+  padding: 18px;
+  flex: 1 1 260px;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+`;
+
+const CardTitle = styled.h3`
+  font-size: 16px;
+  margin-bottom: 6px;
+`;
+
+const CardTag = styled.span`
+  display: inline-block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: #3d5a40;
+  background: #e2ead9;
+  padding: 3px 8px;
+  border-radius: 20px;
+  margin-top: 10px;
+`;
+
+/* =========================================================
+   Data + composition
+   ========================================================= */
+const SKILLS = ["React", "JavaScript", "Firebase", "CSS Grid", "Flexbox", "Git", "Vercel", "Python"];
+
+const PROJECTS = [
+  { title: "RailwaysMCQ", desc: "Bilingual exam-prep platform for Indian Railways staff, built as a single-file app with Firebase auth & streaks.", tag: "Featured", featured: true },
+  { title: "BLOC BLAZE", desc: "8x8 grid puzzle game with drag-and-drop pieces and local score persistence.", tag: "Game", featured: false },
+  { title: "Magnetic Flow", desc: "Grid-based puzzle game exploring magnetic-attraction mechanics.", tag: "Game", featured: false },
+];
+
+function Navbar() {
+  return (
+    <nav className="navbar">
+      <strong>AS.</strong>
+      <ul className="nav-links">
+        <li>Work</li>
+        <li>Skills</li>
+        <li>Contact</li>
+      </ul>
+    </nav>
+  );
+}
+
+function SkillsGrid() {
+  return (
+    <div className="skills-grid">
+      {SKILLS.map(skill => (
+        <div className="skill-tile" key={skill}>{skill}</div>
+      ))}
+    </div>
+  );
+}
+
+function ProjectsRow() {
+  return (
+    <div className="projects-row">
+      {PROJECTS.map(p => (
+        <Card featured={p.featured} key={p.title}>
+          <CardTitle>{p.title}</CardTitle>
+          <p style={{ fontSize: "13px", color: "#6c6759", lineHeight: 1.5 }}>{p.desc}</p>
+          <CardTag>{p.tag}</CardTag>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function SectionLabel({ children }) {
+  return (
+    <p style={{
+      textAlign: "center",
+      fontSize: "11px",
+      textTransform: "uppercase",
+      letterSpacing: "0.14em",
+      color: "#6c6759",
+      margin: "0 0 18px",
+    }}>{children}</p>
+  );
+}
+
+function App() {
+  return (
+    <React.Fragment>
+      <Navbar />
+      <Hero />
+      <div style={{ padding: "40px 0 0" }}>
+        <SectionLabel>Skills</SectionLabel>
+        <SkillsGrid />
+        <SectionLabel>Selected Work</SectionLabel>
+        <ProjectsRow />
+      </div>
+      <footer>Styled with inline styles · styled-components (CSS-in-JS) · Flexbox &amp; Grid · media queries</footer>
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
